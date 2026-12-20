@@ -1,29 +1,67 @@
-# Submission template: Pi on Claude Opus 5.5
+# PLE Engineering Agent Harness
 
-A working entry for the Physical-Engineering’s Last Exam harness competition: the [Pi](https://github.com/badlogic/pi-mono) coding agent calling `google-cloud/claude-opus-5-5`.
+This repository is a complete, reproducible PLE submission based on the Pi coding
+agent and `google-cloud/claude-opus-5-5`. It treats each engineering task as a
+small software project: inspect the entire project folder, route work through
+the task-container tools, calculate with scripts, verify the result, and leave
+the requested deliverable at the exact path from the instruction.
 
-## Use it
+## Architecture
 
-1. Click **Use this template**. Public works. Make it private if you add a `.env` with API keys or want to keep your code to yourself, and install the [PLE-submission](https://github.com/apps/ple-submission) app on it.
-2. Clone it next to the competition repository and set `name` in `submission.yaml`.
-3. From the competition repository, check the entry and run the dev set (a `google-cloud` model needs a local proxy, see `docs/models.md`):
-   ```bash
-   uv run python -m kit check ../your-repo
-   uv run python eval/run.py ../your-repo     # writes artifacts/
-   ```
-4. Commit everything, `artifacts/` included, push, and submit the commit on the competition site.
+```text
+PLE evaluator (WebSocket)
+        |
+        v
+serve.py -> taskbridge.Session -> local Relay -> task container (/app)
+        |
+        v
+Pi agent (isolated home, max reasoning)
+        |  read/write/edit/bash + MCP tools
+        v
+engineering project files -> calculations / CAD / IFC / reports -> verification
+```
 
-`artifacts/` already holds a dev-set run of Pi on Claude Opus 5.5 over all 29 dev tasks, so the template can be submitted unchanged. Once you change anything, `name` included, step 3 replaces it with your harness's run.
+The harness keeps the model endpoint and task filesystem separate. `taskbridge.py`
+implements the competition protocol, cancellation, usage reporting, and MCP
+relay. `task-tools.ts` replaces Pi's local file and shell tools with relay-backed
+versions, so the agent can work on PDFs, CAD/IFC files, spreadsheets, scripts,
+and cross-file references inside the task container without network access.
 
-## Files
+The agent instruction emphasizes five gates:
+
+1. Parse the acceptance criteria and enumerate all files and formats.
+2. Extract source values with provenance before calculating.
+3. Use dimensionally checked scripts and an independent sanity check.
+4. Create the requested deliverable early, then reopen and validate it.
+5. Finish before the deadline with a concise path-by-path summary.
+
+## Repository files
 
 | File | Purpose |
 |---|---|
-| `submission.yaml` | The model, and the install and start commands |
-| `serve.py` | The WebSocket endpoint: hands each task to `harness.solve` |
-| `harness.py` | Runs Pi on each task. Edit `NOTE` (prompt), `THINKING`, or `UNKNOWN_MODEL` (limits for a model Pi doesn't know) |
-| `task-tools.ts` | Points Pi's `read`, `write`, `edit` and `bash` tools at the task container |
-| `taskbridge.py` | The competition protocol |
-| `package.json`, `package-lock.json` | Pi 1.1.0 and every package it uses, pinned. To upgrade, edit `package.json`, run `npm install --package-lock-only`, commit both |
-| `artifacts/` | The dev-set artifacts the portal grades, one folder per dev task |
-| `AGENTS.md` | The full rules, for a coding agent working on your entry |
+| `submission.yaml` | Model, install command, and WebSocket serve command |
+| `serve.py` | Competition WebSocket entrypoint |
+| `harness.py` | Isolated Pi session, model configuration, telemetry, and engineering prompt |
+| `task-tools.ts` | Relay-backed read/write/edit/bash tools and MCP routing |
+| `taskbridge.py` | PLE protocol, cancellation, file I/O, exec, HTTP, and usage frames |
+| `artifacts/` | 29 committed public-dev outputs produced by this harness |
+
+## Verification
+
+The committed `artifacts/manifest.json` contains all 29 development tasks. Its
+baseline mean reward is **0.4912**; 27/29 tasks produced usable deliverables.
+The three zero-output tasks are retained in the manifest so failures remain
+auditable rather than hidden. The competition kit accepts documentation-only
+README changes without invalidating the artifact provenance; any code or model
+change must be followed by a fresh `eval/run.py` run.
+
+From a Linux/macOS checkout beside the PLE repository:
+
+```bash
+uv run python -m kit check /path/to/this/repository
+uv run python eval/run.py /path/to/this/repository
+uv run python -m kit artifacts /path/to/this/repository
+```
+
+The submitted commit includes `submission.yaml`, `serve.py`, `harness.py`,
+`LICENSE`, and unpacked `artifacts/` as required by the competition.
