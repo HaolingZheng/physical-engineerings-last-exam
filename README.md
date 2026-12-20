@@ -50,8 +50,8 @@ The agent instruction emphasizes five gates:
 
 The committed `artifacts/manifest.json` contains all 29 development tasks. Its
 baseline mean reward is **0.4912**; 27/29 tasks produced usable deliverables.
-The three zero-output tasks are retained in the manifest so failures remain
-auditable rather than hidden. The competition kit accepts documentation-only
+The zero-score and missing-output tasks are retained in the manifest so failures
+remain auditable rather than hidden. The competition kit accepts documentation-only
 README changes without invalidating the artifact provenance; any code or model
 change must be followed by a fresh `eval/run.py` run.
 
