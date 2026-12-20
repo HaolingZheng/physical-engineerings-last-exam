@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+  <title id="title">Development score versus agent-step cost proxy</title>
+  <desc id="desc">Scatter plot of 29 public development tasks. Cost is approximated by trajectory step count; higher reward is better.</desc>
+  <style>
+    .axis{stroke:#27445d;stroke-width:2}.grid{stroke:#d8e2eb;stroke-width:1}.label{font:16px Arial,sans-serif;fill:#27445d}.title{font:22px Arial,sans-serif;fill:#17324d;font-weight:700}.pt{fill:#2c7a7b;stroke:#17324d;stroke-width:1}
+  </style>
+  <rect width="900" height="560" fill="#fff"/>
+  <text x="450" y="36" text-anchor="middle" class="title">Dev score vs. agent-step cost proxy</text>
+  <line class="axis" x1="90" y1="470" x2="850" y2="470"/><line class="axis" x1="90" y1="70" x2="90" y2="470"/>
+  <line class="grid" x1="90" y1="390" x2="850" y2="390"/><line class="grid" x1="90" y1="310" x2="850" y2="310"/><line class="grid" x1="90" y1="230" x2="850" y2="230"/><line class="grid" x1="90" y1="150" x2="850" y2="150"/>
+  <text class="label" x="70" y="475" text-anchor="end">0.0</text><text class="label" x="70" y="395" text-anchor="end">0.2</text><text class="label" x="70" y="315" text-anchor="end">0.4</text><text class="label" x="70" y="235" text-anchor="end">0.6</text><text class="label" x="70" y="155" text-anchor="end">0.8</text><text class="label" x="70" y="75" text-anchor="end">1.0</text>
+  <text class="label" x="470" y="520" text-anchor="middle">trajectory steps (lower = cheaper)</text><text class="label" transform="translate(22 270) rotate(-90)" text-anchor="middle">reward</text>
+  <g class="pt">
+    <circle cx="188" cy="70" r="6"/><circle cx="394" cy="285" r="6"/><circle cx="264" cy="70" r="6"/><circle cx="761" cy="317" r="6"/><circle cx="646" cy="470" r="6"/><circle cx="812" cy="470" r="6"/><circle cx="707" cy="330" r="6"/><circle cx="405" cy="221" r="6"/><circle cx="264" cy="253" r="6"/><circle cx="669" cy="349" r="6"/><circle cx="348" cy="200" r="6"/><circle cx="380" cy="216" r="6"/><circle cx="385" cy="147" r="6"/><circle cx="389" cy="257" r="6"/><circle cx="424" cy="470" r="6"/><circle cx="474" cy="148" r="6"/><circle cx="603" cy="193" r="6"/><circle cx="367" cy="127" r="6"/><circle cx="274" cy="255" r="6"/><circle cx="429" cy="107" r="6"/><circle cx="494" cy="329" r="6"/><circle cx="522" cy="106" r="6"/><circle cx="499" cy="378" r="6"/><circle cx="548" cy="356" r="6"/><circle cx="340" cy="387" r="6"/><circle cx="409" cy="263" r="6"/><circle cx="348" cy="387" r="6"/><circle cx="194" cy="470" r="6"/><circle cx="593" cy="343" r="6"/>
+  </g>
+  <text class="label" x="90" y="550">29 public dev tasks · mean reward 0.4912</text>
+</svg>

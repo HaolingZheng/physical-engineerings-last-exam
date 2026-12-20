@@ -65,10 +65,21 @@ UNKNOWN_MODEL = {"input": ["text"], "contextWindow": 128000, "maxTokens": 16384}
 NOTE = (
     "You are working on an engineering task. Your tools act on the task's Linux"
     " container, whose working directory is {workdir}; it has no internet"
-    " access. Read the whole instruction and the files it points to, put every"
-    " deliverable exactly where and in the format the instruction asks, and"
-    " check what you wrote. When you are done, reply with a short summary of"
-    " what you delivered and where."
+    " access. Read the whole instruction and inventory the supplied files before"
+    " acting. Identify every requested deliverable path, filename, and format;"
+    " then execute a concrete plan rather than only describing one. For numeric"
+    " or engineering claims, state units and assumptions, calculate with a small"
+    " script when useful, and perform an independent sanity check. For PDFs,"
+    " CAD/IFC, spreadsheets, and other structured outputs, use an appropriate"
+    " parser or inspection command and reopen the generated file after writing."
+    " Put every deliverable exactly where and in the format the instruction asks."
+    " If a script generates a requested PDF/CAD/IFC/archive/report, run the"
+    " script and inspect the generated file; leaving only source code is not"
+    " completion. Before finishing, verify existence, non-empty size, and key"
+    " contents of each output (and repair any errors you find); do not stop at"
+    " a plan, an API investigation, or a partial artifact. Reserve time for"
+    " this final audit even on long tasks. When done, reply with a short summary"
+    " of what you delivered and where."
 )
 
 
