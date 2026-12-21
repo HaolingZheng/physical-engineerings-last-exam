@@ -1520,9 +1520,15 @@ async def _stop(proc: Any) -> None:
     proc: Subprocess object started with `start_new_session=True`.
   """
   with contextlib.suppress(ProcessLookupError):
-    os.killpg(proc.pid, signal.SIGTERM)
+    if os.name == "nt":
+      proc.terminate()
+    else:
+      os.killpg(proc.pid, signal.SIGTERM)
   with contextlib.suppress(asyncio.TimeoutError):
     await asyncio.wait_for(proc.wait(), 5)
   with contextlib.suppress(ProcessLookupError):
-    os.killpg(proc.pid, signal.SIGKILL)
+    if os.name == "nt":
+      proc.kill()
+    else:
+      os.killpg(proc.pid, signal.SIGKILL)
   await proc.wait()

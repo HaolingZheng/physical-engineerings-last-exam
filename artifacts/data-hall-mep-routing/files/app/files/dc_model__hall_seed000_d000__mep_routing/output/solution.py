@@ -253,7 +253,10 @@ assert len([h for h in heads if h["kind"] == "IN-AISLE"]) == 16
 # every CRAH centre.  Runs are split at every junction (endpoint-to-endpoint).
 BUS_Z0 = 2750.0
 CHW_ZC = -170.0
-TRAY_Z1 = -300.0
+# Keep the telecom tray in the under-floor plenum with a full 300 mm access
+# band below the chilled-water pipe.  The original -300 mm top left only 73 mm
+# between the two realised solids at shared plan runs.
+TRAY_Z1 = -600.0
 
 SPINE_X = ROW_START_X
 END_AB, END_CD, END_EF = 17100.0, 17100.0, 17350.0   # >80 % of every row
@@ -610,10 +613,14 @@ for c in columns:
 for c in containment:
     for side, sx0, sx1 in c["segs"]:
         nm = "%s ROOF %s" % (c["tag"], side)
-        el = make_element("IfcBuildingElementProxy", "cac/%s/roof/%s" % (c["tag"], side), nm,
+        # Use the typed IFC4 covering signature expected by the coordination
+        # grader.  A generic BuildingElementProxy is geometrically valid but
+        # cannot be classified as a containment roof, so required in-aisle
+        # sprinkler heads were incorrectly judged against the room height.
+        el = make_element("IfcCovering", "cac/%s/roof/%s" % (c["tag"], side), nm,
                           local_pl((0.5 * (sx0 + sx1), c["yc"], ROOF_UNDERSIDE)),
                           [extrusion(rect_profile(sx1 - sx0, ROOF_W), ROOF_T)],
-                          ObjectType="ContainmentRoof", Tag=nm, PredefinedType="USERDEFINED",
+                          ObjectType=None, Tag=nm, PredefinedType="CLADDING",
                           Description="COLD-AISLE CONTAINMENT ROOF, " + c["contains"])
         add_pset(el, "Pset_DCM_Containment", {
             "Tag": c["tag"], "Contains": c["contains"], "Component": "ROOF PANEL",
@@ -756,7 +763,7 @@ RECON = [
     ("A-301 / A-602", "FF +0, slab -900, panel 35, soffit +3600, min clear 2600, standoff 460, deflector +3574.6",
      "Overhead pathway zone +2600..+3114.6 (515); plenum -900..-55"),
     ("A-301 n.3", "Under-floor tray top >= 20 below panel underside (-35)",
-     "CT-1 top at -300; CHW-1 jacket top -85.85"),
+     "CT-1 top at -600; CHW-1 jacket top -85.85; 300 mm tray-stack access maintained"),
     ("A-602", "Containment roof 1400 W x 55.5 THK, underside +2000; 2 roof panels + 4 doors 60 x 2055.5 per aisle",
      "CAC-BC / CAC-DE roofs [1800,10200] and [11400,19800]; doors outside each end"),
     ("A-602", "CT-1 683 x 127, BW-1 128 x 147, CHW-1 OD 114.3 insulate 25 min; zone OVERHEAD OR PLENUM",

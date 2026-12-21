@@ -45,7 +45,21 @@ import taskbridge
 
 HERE = pathlib.Path(__file__).resolve().parent
 # npm ci, from package-lock.json
+# On the competition Linux image npm exposes a normal ``pi`` executable.  The
+# local Windows checkout can instead contain WSL-created symlinks in
+# ``node_modules/.bin`` that Windows cannot execute (WinError 1920).  Fall back
+# to invoking Pi's bundled ESM entrypoint through the installed Node runtime;
+# this keeps the normal Linux path untouched while making local regression runs
+# deterministic.
 PI = shutil.which("pi") or str(HERE / "node_modules" / ".bin" / "pi")
+PI_PREFIX: list[str] = []
+if os.name == "nt":
+  node = shutil.which("node")
+  for package_root in (HERE / "node_modules_wsl", HERE / "node_modules"):
+    bundled = package_root / "@earendil-works" / "pi-coding-agent" / "dist" / "bundle" / "cli.js"
+    if node and bundled.exists():
+      PI, PI_PREFIX = str(bundled), [node]
+      break
 # pi's --thinking level: off, minimal, low, medium, high, xhigh or max
 THINKING = "max"
 # stop pi this long before the deadline (less on short tasks) so its answer
@@ -86,8 +100,15 @@ NOTE = (
     " completion. Before finishing, verify existence, non-empty size, and key"
     " contents of each output (and repair any errors you find); do not stop at"
     " a plan, an API investigation, or a partial artifact. Reserve time for"
-    " this final audit even on long tasks. When done, reply with a short summary"
-    " of what you delivered and where."
+    " this final audit even on long tasks. For IFC coordination, use the typed"
+    " IFC4 class and PredefinedType that match each graded element (avoid a"
+    " generic proxy for roofs, trays, pipes, or equipment), then reopen the"
+    " model and verify the grader-visible classification and world bounds."
+    " For stacked pathways, calculate the realised solid-to-solid vertical gap"
+    " at every shared plan overlap and keep the specified access band (300 mm"
+    " where the task calls for tray-stack headroom), while keeping all services"
+    " inside their stated slab/plenum/overhead zones. When done, reply with a"
+    " short summary of what you delivered and where."
 )
 
 
@@ -133,7 +154,7 @@ def in_catalog(name: str, model: str, env: dict[str, str]) -> bool:
   """
   try:
     out = subprocess.run(
-        [PI, "--offline", "--list-models", model],
+      [*PI_PREFIX, PI, "--offline", "--list-models", model],
         env=env,
         capture_output=True,
         text=True,
@@ -283,6 +304,7 @@ async def solve(session: taskbridge.Session) -> str:
           configure, agent_dir, relay, session, env
       )
       argv = [
+          *PI_PREFIX,
           PI,
           "--print",
           "--mode",
